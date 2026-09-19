@@ -2,6 +2,7 @@ using ClassIsland.Core.Abstractions;
 using ClassIsland.Core.Attributes;
 using ClassIsland.Core.Extensions.Registry;
 using HotspotService.Automation;
+using HotspotService.Components;
 using HotspotService.Models;
 using HotspotService.Services;
 using HotspotService.Settings;
@@ -27,7 +28,13 @@ public class Plugin : PluginBase
         services.AddSingleton<IGuardStatusNotifier, ClassIslandRulesetNotifier>();
         services.AddSingleton<IHotspotController, WinRtHotspotController>();
         services.AddSingleton<HotspotGuardCoordinator>();
+        services.AddSingleton<INetworkTrafficReader, NetworkInterfaceTrafficReader>();
+        services.AddSingleton<HotspotThroughputCalculator>();
+        services.AddSingleton<IHotspotHotkeySource, KeyboardCaptureHotkeySource>();
+        services.AddSingleton<HotspotShortcutMatcher>();
         services.AddHostedService<HotspotGuardBackgroundService>();
+        services.AddHostedService<HotspotThroughputBackgroundService>();
+        services.AddHostedService<HotspotShortcutHostedService>();
 
         services.AddSettingsPage<HotspotSettingsPage>();
         services.AddAction<EnableGuardAction>();
@@ -48,5 +55,7 @@ public class Plugin : PluginBase
             "移动热点守护目标",
             PluginIds.WifiGlyph,
             settings => GuardEnabledRuleEvaluator.EvaluateGuardTarget(runtimeState, settings as GuardTargetRuleSettings));
+
+        services.AddComponent<HotspotStatusComponent, HotspotStatusComponentSettingsControl>();
     }
 }

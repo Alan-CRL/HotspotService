@@ -1,19 +1,20 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net8.0-windows10.0.17763.0</TargetFramework>
+        <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+        <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
-    <PropertyGroup>
-        <ClassIslandPluginSdkVersion>2.0.0.2</ClassIslandPluginSdkVersion>
-    </PropertyGroup>
-
     <ItemGroup>
-        <PackageReference Include="ClassIsland.PluginSdk" Version="$(ClassIslandPluginSdkVersion)" GeneratePathProperty="true">
+        <PackageReference Include="ClassIsland.PluginSdk" Version="2.1.1.1" GeneratePathProperty="true">
             <ExcludeAssets>runtime; native</ExcludeAssets>
         </PackageReference>
+        <!-- KeyboardCapture 的共享接口包：用于订阅全局按键实现快捷键重启热点。
+             插件在 manifest 中把 Starsky16.KeyboardCapture 声明为可选依赖，
+             因此该程序集需要随插件一起发布（不能 ExcludeAssets=runtime）。 -->
+        <PackageReference Include="Starsky16.KeyboardCapture.Abstractions" Version="0.1.1" />
     </ItemGroup>
 
     <ItemGroup>
@@ -51,7 +52,7 @@
                       DestinationFile="$(ClassIslandPublishCipxOutputPath)" />
         <Delete Files="$(CipxPackageOutputDirectory)\checksums.md"
                 Condition="Exists('$(CipxPackageOutputDirectory)\checksums.md')" />
-        <Exec Command="$(PowershellBinaryName) -ep bypass -NoLogo -File &quot;$(PkgClassIsland_PluginSdk)\build\net8.0\generate-md5.ps1&quot; &quot;$(CipxPackageOutputDirectory)&quot;"
+        <Exec Command="$(PowershellBinaryName) -ep bypass -NoLogo -File &quot;$(PkgClassIsland_PluginSdk)\build\net10.0\generate-md5.ps1&quot; &quot;$(CipxPackageOutputDirectory)&quot;"
               Condition="'$(GenerateHashSummary)'=='true'" />
     </Target>
 
